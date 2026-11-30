@@ -7,10 +7,10 @@ import * as fs$1 from "fs";
 import { constants, existsSync, promises, readFileSync } from "fs";
 import "path";
 import * as events from "events";
-import { stripVTControlCharacters } from "node:util";
-import "child_process";
 import "timers";
+import "child_process";
 import { spawnSync } from "node:child_process";
+import { stripVTControlCharacters } from "node:util";
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -1900,7 +1900,7 @@ var require_dispatcher_base = /* @__PURE__ */ __commonJSMin(((exports, module) =
 		get webSocketOptions() {
 			return {
 				maxFragments: this[kWebSocketOptions].maxFragments ?? 131072,
-				maxPayloadSize: this[kWebSocketOptions].maxPayloadSize ?? 134217728
+				maxPayloadSize: this[kWebSocketOptions].maxPayloadSize ?? 0x8000000
 			};
 		}
 		get eventSourceOptions() {
@@ -18947,7 +18947,7 @@ function buildIgnoredNotice(ignored) {
 	return `\n\n**Note:** the following advisories were ignored via \`ignore_ghsas\` and did not affect the result: ${ignored.map((advisory) => `${advisory.ghsaId} (${advisory.packages.join(", ")})`).join(", ")}`;
 }
 // src/audit.ts
-const SPAWN_PROCESS_BUFFER_SIZE = 10485760;
+const SPAWN_PROCESS_BUFFER_SIZE = 0xa00000;
 const MAX_BODY_LENGTH = 65536;
 const TRUNCATION_NOTICE = "\n... (truncated)\n```\n\n**Note:** the `npm audit` output was truncated because it exceeds the maximum body length GitHub accepts.";
 var Audit = class {
@@ -19168,8 +19168,7 @@ var require_proxy = /* @__PURE__ */ __commonJSMin(((exports) => {
 	}
 	function checkBypass(reqUrl) {
 		if (!reqUrl.hostname) return false;
-		const reqHost = reqUrl.hostname;
-		if (isLoopbackAddress(reqHost)) return true;
+		if (isLoopbackAddress(reqUrl.hostname)) return true;
 		const noProxy = process.env["no_proxy"] || process.env["NO_PROXY"] || "";
 		if (!noProxy) return false;
 		let reqPort;
