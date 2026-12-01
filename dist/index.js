@@ -19066,15 +19066,21 @@ function getInputs() {
 }
 // src/issue.ts
 async function getExistingIssue(getIssues, repo, issueTitle) {
-	const { data: issues } = await getIssues({
-		...repo,
-		state: "open"
-	});
-	const iss = issues.filter((i) => i.title === issueTitle).shift();
-	return iss ? {
-		number: iss.number,
-		body: iss.body
-	} : null;
+	const perPage = 100;
+	for (let page = 1;; page++) {
+		const { data: issues } = await getIssues({
+			...repo,
+			state: "open",
+			per_page: perPage,
+			page
+		});
+		const iss = issues.find((i) => i.title === issueTitle);
+		if (iss) return {
+			number: iss.number,
+			body: iss.body
+		};
+		if (issues.length < perPage) return null;
+	}
 }
 const REPORT_MARKER = "<!-- npm-audit-action -->";
 function appendReportMarker(body) {

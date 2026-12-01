@@ -29,7 +29,9 @@ describe('getExistingIssue', () => {
     expect(getIssues).toHaveBeenCalledWith({
       repo,
       owner,
-      state: 'open'
+      state: 'open',
+      per_page: 100,
+      page: 1
     })
 
     expect(result).toEqual({ number: expectedIssueNumber, body: 'issue body' })
@@ -51,7 +53,9 @@ describe('getExistingIssue', () => {
     expect(getIssues).toHaveBeenCalledWith({
       repo,
       owner,
-      state: 'open'
+      state: 'open',
+      per_page: 100,
+      page: 1
     })
 
     expect(result).toBe(null)
@@ -80,9 +84,94 @@ describe('getExistingIssue', () => {
     expect(getIssues).toHaveBeenCalledWith({
       repo,
       owner,
-      state: 'open'
+      state: 'open',
+      per_page: 100,
+      page: 1
     })
 
+    expect(result).toBe(null)
+  })
+
+  test('finds a matching issue beyond the first page', async () => {
+    const otherIssues = Array.from({ length: 100 }, (_, i) => ({
+      title: `other issue ${i}`,
+      number: i + 1
+    }))
+    const getIssues = vi
+      .fn()
+      .mockResolvedValueOnce({ data: otherIssues })
+      .mockResolvedValueOnce({
+        data: [
+          {
+            title: expectedTitle,
+            number: expectedIssueNumber,
+            body: 'issue body'
+          }
+        ]
+      })
+
+    const result = await issue.getExistingIssue(
+      getIssues,
+      {
+        repo,
+        owner
+      },
+      expectedTitle
+    )
+
+    expect(getIssues).toHaveBeenCalledTimes(2)
+    expect(getIssues).toHaveBeenLastCalledWith({
+      repo,
+      owner,
+      state: 'open',
+      per_page: 100,
+      page: 2
+    })
+    expect(result).toEqual({ number: expectedIssueNumber, body: 'issue body' })
+  })
+
+  test('stops paginating once a matching issue is found', async () => {
+    const firstPage = Array.from({ length: 100 }, (_, i) => ({
+      title: i === 50 ? expectedTitle : `other issue ${i}`,
+      number: i + 1
+    }))
+    const getIssues = vi.fn().mockResolvedValue({ data: firstPage })
+
+    const result = await issue.getExistingIssue(
+      getIssues,
+      {
+        repo,
+        owner
+      },
+      expectedTitle
+    )
+
+    expect(getIssues).toHaveBeenCalledTimes(1)
+    expect(result).toEqual({ number: 51, body: undefined })
+  })
+
+  test('returns null after checking every page', async () => {
+    const page = (start: number, length: number) =>
+      Array.from({ length }, (_, i) => ({
+        title: `other issue ${start + i}`,
+        number: start + i
+      }))
+    const getIssues = vi
+      .fn()
+      .mockResolvedValueOnce({ data: page(1, 100) })
+      .mockResolvedValueOnce({ data: page(101, 100) })
+      .mockResolvedValueOnce({ data: page(201, 5) })
+
+    const result = await issue.getExistingIssue(
+      getIssues,
+      {
+        repo,
+        owner
+      },
+      expectedTitle
+    )
+
+    expect(getIssues).toHaveBeenCalledTimes(3)
     expect(result).toBe(null)
   })
 })
