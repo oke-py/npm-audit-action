@@ -2,7 +2,8 @@ export type GetIssuesFunc = (options: {
   owner: string
   repo: string
   state: 'open' | 'closed' | 'all' | undefined
-  [key: string]: string | undefined // Allow additional properties
+  per_page?: number
+  page?: number
 }) => Promise<{
   data: Array<{ title: string; number: number; body?: string | null }>
 }>
@@ -20,14 +21,25 @@ export async function getExistingIssue(
   },
   issueTitle: string
 ): Promise<ExistingIssue | null> {
-  const { data: issues } = await getIssues({
-    ...repo,
-    state: 'open'
-  })
+  // Page through every open issue: the first page alone misses an older
+  // issue once enough newer issues have been opened after it
+  const perPage = 100
+  for (let page = 1; ; page++) {
+    const { data: issues } = await getIssues({
+      ...repo,
+      state: 'open',
+      per_page: perPage,
+      page
+    })
 
-  const iss = issues.filter((i) => i.title === issueTitle).shift()
-
-  return iss ? { number: iss.number, body: iss.body } : null
+    const iss = issues.find((i) => i.title === issueTitle)
+    if (iss) {
+      return { number: iss.number, body: iss.body }
+    }
+    if (issues.length < perPage) {
+      return null
+    }
+  }
 }
 
 // Hidden marker embedded in bodies posted by this action so that the previous
