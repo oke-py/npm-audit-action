@@ -34,19 +34,64 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # GitHub-generated release notes include only PRs with changes-dist.
+      # GitHub-generated release notes include only PRs with changes-dist,
+      # grouped by a release-* label derived from the Conventional Commit
+      # type in the PR title. GitHub release-note categories cannot require
+      # two labels at once, so release-* labels are applied only to PRs that
+      # change dist/ and are removed from all others.
       # Reclassify the complete unreleased range before release-please runs,
       # including PRs merged before this workflow was introduced.
-      - name: Classify dist changes
+      - name: Classify release notes
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
         run: |
-          gh api --method POST "repos/${REPOSITORY}/labels" \
-            -f name=changes-dist \
-            -f color=0e8a16 \
-            -f description='Changes the bundled action' \
-            --silent 2>/dev/null || true
+          create_label() {
+            gh api --method POST "repos/${REPOSITORY}/labels" \
+              -f name="$1" \
+              -f color="$2" \
+              -f description="$3" \
+              --silent 2>/dev/null || true
+          }
+
+          create_label changes-dist 0e8a16 'Changes the bundled action'
+          create_label release-breaking b60205 'Release notes: Breaking Changes'
+          create_label release-feature 1d76db 'Release notes: Features'
+          create_label release-bug-fix d93f0b 'Release notes: Bug Fixes'
+          create_label release-other c5def5 'Release notes: Other Changes'
+
+          release_labels=(
+            release-breaking
+            release-feature
+            release-bug-fix
+            release-other
+          )
+
+          # Maps a PR to its release-* label. `!` after the type or scope, or
+          # a BREAKING CHANGE footer in the PR body, marks a breaking change.
+          # shellcheck disable=SC2016
+          change_type_filter='
+            def breaking_footer:
+              (.body // "")
+              | split("\n")
+              | map(sub("\r$"; ""))
+              | any(test("^BREAKING[ -]CHANGE: "));
+            def has_type($type):
+              .title | test("^" + $type + "(\\([^)]*\\))?!?:"; "i");
+            if has_type("[a-z]+") and (.title | test("^[^:]*!:"))
+              or breaking_footer
+            then "release-breaking"
+            elif has_type("feat") then "release-feature"
+            elif has_type("fix") then "release-bug-fix"
+            else "release-other"
+            end
+          '
+
+          remove_label() {
+            gh api --method DELETE \
+              "repos/${REPOSITORY}/issues/$1/labels/$2" \
+              --silent 2>/dev/null || true
+          }
 
           previous_tag=$(git describe --tags --abbrev=0)
           mapfile -t pull_requests < <(
@@ -57,17 +102,32 @@ jobs:
           )
 
           for pull_request in "${pull_requests[@]}"; do
+            pull_request_json=$(
+              gh api "repos/${REPOSITORY}/pulls/${pull_request}"
+            )
+            current_labels=$(jq -r '.labels[].name' <<<"${pull_request_json}")
+
             if gh api --paginate --slurp \
               "repos/${REPOSITORY}/pulls/${pull_request}/files" \
               | jq -e 'map(.[].filename | startswith("dist/")) | any' >/dev/null; then
+              release_label=$(
+                jq -r "${change_type_filter}" <<<"${pull_request_json}"
+              )
               gh api --method POST \
                 "repos/${REPOSITORY}/issues/${pull_request}/labels" \
-                -f 'labels[]=changes-dist' --silent
+                -f 'labels[]=changes-dist' \
+                -f "labels[]=${release_label}" --silent
             else
-              gh api --method DELETE \
-                "repos/${REPOSITORY}/issues/${pull_request}/labels/changes-dist" \
-                --silent || true
+              release_label=''
+              remove_label "${pull_request}" changes-dist
             fi
+
+            for label in "${release_labels[@]}"; do
+              if [[ "${label}" != "${release_label}" ]] \
+                && grep -qxF "${label}" <<<"${current_labels}"; then
+                remove_label "${pull_request}" "${label}"
+              fi
+            done
           done
 
       - name: Run release-please
