@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.5.4 (2026-12-02)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### Bug Fixes
+* fix: find existing issue beyond the first page when deduping issues by @oke-py in https://github.com/oke-py/npm-audit-action/pull/453
+
+
+**Full Changelog**: https://github.com/oke-py/npm-audit-action/compare/v5.5.3...v5.5.4
+
 ## 5.5.3 (2026-11-30)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
