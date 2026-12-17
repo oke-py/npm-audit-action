@@ -16193,7 +16193,7 @@ var MediaTypes;
 HttpCodes.MovedPermanently, HttpCodes.ResourceMoved, HttpCodes.SeeOther, HttpCodes.TemporaryRedirect, HttpCodes.PermanentRedirect;
 HttpCodes.BadGateway, HttpCodes.ServiceUnavailable, HttpCodes.GatewayTimeout;
 // node_modules/@actions/core/lib/summary.js
-var __awaiter$7 = function(thisArg, _arguments, P, generator) {
+var __awaiter$7 = (0, function(thisArg, _arguments, P, generator) {
 	function adopt(value) {
 		return value instanceof P ? value : new P(function(resolve) {
 			resolve(value);
@@ -16219,7 +16219,7 @@ var __awaiter$7 = function(thisArg, _arguments, P, generator) {
 		}
 		step((generator = generator.apply(thisArg, _arguments || [])).next());
 	});
-};
+});
 const { access, appendFile, writeFile } = promises;
 const SUMMARY_ENV_VAR = "GITHUB_STEP_SUMMARY";
 var Summary = class {
@@ -19797,7 +19797,7 @@ var import_lib = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((export
 	exports.HttpClient = HttpClient;
 	const lowercaseKeys = (obj) => Object.keys(obj).reduce((c, k) => (c[k.toLowerCase()] = obj[k], c), {});
 })))(), 1);
-var __awaiter = function(thisArg, _arguments, P, generator) {
+var __awaiter = (0, function(thisArg, _arguments, P, generator) {
 	function adopt(value) {
 		return value instanceof P ? value : new P(function(resolve) {
 			resolve(value);
@@ -19823,7 +19823,7 @@ var __awaiter = function(thisArg, _arguments, P, generator) {
 		}
 		step((generator = generator.apply(thisArg, _arguments || [])).next());
 	});
-};
+});
 function getProxyAgent(destinationUrl) {
 	return new import_lib.HttpClient().getAgent(destinationUrl);
 }
