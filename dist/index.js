@@ -12319,12 +12319,6 @@ var require_util$4 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	const { types } = __require("node:util");
 	const { StringDecoder } = __require("string_decoder");
 	const { btoa } = __require("node:buffer");
-	/** @type {PropertyDescriptor} */
-	const staticPropertyDescriptors = {
-		enumerable: true,
-		writable: false,
-		configurable: false
-	};
 	/**
 	* @see https://w3c.github.io/FileAPI/#readOperation
 	* @param {import('./filereader').FileReader} fr
@@ -12480,7 +12474,11 @@ var require_util$4 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		}, new Uint8Array(size));
 	}
 	module.exports = {
-		staticPropertyDescriptors,
+		staticPropertyDescriptors: {
+			enumerable: true,
+			writable: false,
+			configurable: false
+		},
 		readOperation,
 		fireAProgressEvent
 	};
@@ -17382,8 +17380,6 @@ var Octokit$1 = class {
 	hook;
 	auth;
 };
-// node_modules/@octokit/rest/node_modules/@octokit/plugin-request-log/dist-src/version.js
-const VERSION$3 = "6.0.0";
 // node_modules/@octokit/rest/node_modules/@octokit/plugin-request-log/dist-src/index.js
 function requestLog(octokit) {
 	octokit.hook.wrap("request", (request, options) => {
@@ -17402,7 +17398,7 @@ function requestLog(octokit) {
 		});
 	});
 }
-requestLog.VERSION = VERSION$3;
+requestLog.VERSION = "6.0.0";
 // node_modules/@octokit/plugin-paginate-rest/dist-bundle/index.js
 var VERSION$2 = "0.0.0-development";
 function normalizePaginatedListResponse(response) {
