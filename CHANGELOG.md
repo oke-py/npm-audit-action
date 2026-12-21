@@ -1,5 +1,18 @@
 # Changelog
 
+## 5.5.5 (2026-12-21)
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### Other Changes
+* build(deps-dev): bump the npm-development group with 7 updates by @dependabot[bot] in https://github.com/oke-py/npm-audit-action/pull/457
+* build(deps-dev): bump the npm-development group with 3 updates by @dependabot[bot] in https://github.com/oke-py/npm-audit-action/pull/460
+* build(deps-dev): bump the npm-development group with 4 updates by @dependabot[bot] in https://github.com/oke-py/npm-audit-action/pull/462
+
+
+**Full Changelog**: https://github.com/oke-py/npm-audit-action/compare/v5.5.4...v5.5.5
+
 ## 5.5.4 (2026-12-02)
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
