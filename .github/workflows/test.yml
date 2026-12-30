@@ -10,10 +10,10 @@ permissions:
 
 jobs:
   build: # make sure build/ci work properly
-    strategy:
-      matrix:
-        os: [ubuntu-slim, macos-latest]
-    runs-on: ${{ matrix.os }}
+    # macOS is not tested: it shares the POSIX code path with Linux, and
+    # hosted macOS runners are often unavailable. Windows has its own code
+    # path and is tested by the *-on-windows jobs.
+    runs-on: ubuntu-slim
     permissions:
       contents: write # octocov pushes the coverage badge to the default branch
       pull-requests: write # octocov posts the coverage report comment
@@ -38,7 +38,6 @@ jobs:
           npm run package
           npm run test:e2e
       - name: Report coverage with octocov
-        if: matrix.os == 'ubuntu-slim'
         uses: k1LoW/octocov-action@a167dc0dee441b7ffc45e1b862ab55ec0d87f278 # v1.5.2
 
   build-on-windows:
@@ -57,10 +56,7 @@ jobs:
           npm run test
 
   test: # make sure the action works on a clean machine without building
-    strategy:
-      matrix:
-        os: [ubuntu-slim, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
