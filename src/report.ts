@@ -9,8 +9,7 @@ type Advisory = {
 }
 
 type FixAvailable =
-  | boolean
-  | { name?: string; version?: string; isSemVerMajor?: boolean }
+  boolean | { name?: string; version?: string; isSemVerMajor?: boolean }
 
 type Vulnerability = {
   name?: string
